@@ -49,7 +49,7 @@ class Closeout(unittest.TestCase):
         self.repo.mkdir()
         git(self.repo, 'init', '-b', 'main')
         git(self.repo, 'config', 'core.hooksPath', '/dev/null')
-        (self.repo / '.gitignore').write_text('reports/\n')
+        (self.repo / '.gitignore').write_text('reports/\n.codegraph/\n')
         (self.repo / 'tracked.txt').write_text('base\n')
         git(self.repo, 'add', '.')
         git(self.repo, 'commit', '-m', 'fixture base')
@@ -117,6 +117,8 @@ class Closeout(unittest.TestCase):
         self.assertEqual('{}\n', events.read_text())
         self.assert_sources()
 
+        (self.tree / '.codegraph').mkdir()
+        (self.tree / '.codegraph/index.db').write_bytes(b'regenerable cache\n')
         self.assertEqual(0, self.close().returncode, 'head assertion: public closeout must succeed')
         self.assertFalse(self.tree.exists())
         self.assertNotIn(str(self.tree), git(self.repo, 'worktree', 'list', '--porcelain'))
@@ -127,8 +129,8 @@ class Closeout(unittest.TestCase):
                          (self.archive / 'acceptance' / self.acceptance.name).read_bytes())
         self.assertTrue((self.repo / 'tracked.txt').is_file())
 
-    def test_undeclared_ignored_evidence_retains_tree(self) -> None:
-        unknown = self.tree / 'reports/EXTRA.md'
+    def test_undeclared_untracked_retains_tree(self) -> None:
+        unknown = self.tree / 'EXTRA.txt'
         unknown.write_bytes(b'not declared, must survive\n')
         result = self.close()
         self.assertNotEqual(0, result.returncode)

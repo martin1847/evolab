@@ -59,6 +59,14 @@ r="$(mkrepo)"
 out="$(run "$r")"; rc=$?
 assert_rc "$rc" 1 "C/stray-worktree rc"
 assert_has "$out" "stray worktree on MERGED" "C/stray-worktree flagged"
+assert_has "$out" "non-force git worktree remove" "C/stray-worktree points to standing grant"
+
+# Case C2 — squash-merged (non-ancestor) linked worktree → warn only, exit 0
+r="$(mkrepo)"
+( cd "$r"; git checkout -q -b feat-sq; printf 'sq\n' > sq.txt; git add -A; git commit -qm sq; git checkout -q main; git merge -q --squash feat-sq; git commit -qm squash; git push -q origin main; git worktree add -q "$r-wt-sq" feat-sq ) >/dev/null 2>&1
+out="$(run "$r")"; assert_rc "$?" 0 "C2/squash-worktree rc (warn≠fail)"
+assert_has "$out" "[warn] linked worktree 'feat-sq'" "C2/squash-worktree warns"
+assert_has "$out" "headRefOid" "C2/squash-worktree prompts PR/integration check"
 
 # Case D — MEMORY over cap → warn only (not FAIL), exit 0
 r="$(mkrepo)"; seq 100 > "$r/MEMORY.md"

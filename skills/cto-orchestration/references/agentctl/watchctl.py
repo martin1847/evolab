@@ -1352,13 +1352,11 @@ def _closeout_extras(tree: Path, kept: set[str]) -> set[str]:
     if any(row and (row[:1] != b"H" or row[2:].startswith((b"120000 ", b"160000 ")))
            for row in staged):
         raise ValueError("tracked links/submodules or hidden index entries are unsupported")
-    extra: set[str] = set()
-    for flags in (("--others", "--exclude-standard"),
-                  ("--others", "--ignored", "--exclude-standard")):
-        extra.update(os.fsdecode(name) for name in
-                     _closeout_git(tree, "ls-files", "-z", *flags).split(b"\0") if name)
+    extra = {os.fsdecode(name) for name in
+             _closeout_git(tree, "ls-files", "-z", "--others", "--exclude-standard").split(b"\0")
+             if name}
     if extra - kept:
-        raise ValueError(f"undeclared untracked/ignored files: {sorted(extra - kept)!r}")
+        raise ValueError(f"undeclared untracked files: {sorted(extra - kept)!r}")
     return extra
 
 

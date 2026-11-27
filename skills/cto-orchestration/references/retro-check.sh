@@ -53,12 +53,16 @@ if [ -n "$BASE" ] && git -C "$REPO" rev-parse --git-dir >/dev/null 2>&1; then
       worktree\ *) cur="${line#worktree }";;
       branch\ *) br="${line#branch refs/heads/}"
         # skip the main checkout (its path == toplevel) — it's not a disposable worktree
-        if [ -n "$br" ] && [ "$cur" != "$TOP" ] && git -C "$REPO" merge-base --is-ancestor "$br" "origin/$BASE" 2>/dev/null; then
-          echo "  [FAIL] stray worktree on MERGED branch '$br' → $cur  (closeout prerequisites below)"; stray=$((stray+1))
+        if [ -n "$br" ] && [ "$cur" != "$TOP" ]; then
+          if git -C "$REPO" merge-base --is-ancestor "$br" "origin/$BASE" 2>/dev/null; then
+            echo "  [FAIL] stray worktree on MERGED branch '$br' → $cur  (stop writers; non-force git worktree remove, or agentctl closeout if archiving)"; stray=$((stray+1))
+          elif [ "$br" != "$BASE" ]; then
+            warn "linked worktree '$br' → $cur not an ancestor of origin/$BASE — squash-merged or unintegrated; check PR headRefOid/integration commit (not rev-list alone); integrated & no files to archive: non-force git worktree remove (else agentctl closeout)"
+          fi
         fi;;
     esac
   done <<< "$(git -C "$REPO" worktree list --porcelain 2>/dev/null)"
-  if [ "$stray" -gt 0 ]; then fail "$stray stray linked worktree(s) — preserve results/evidence first; preserve unintegrated work; verify acceptance/integration and stop all writers, then follow agentctl/README.md closeout (otherwise retain and report)"; else ok "no linked worktree on a merged branch"; fi
+  if [ "$stray" -gt 0 ]; then fail "$stray stray linked worktree(s) — stop writers; clean integrated tree with no files to archive: non-force git worktree remove (guard ⑦ standing grant); files to archive: agentctl closeout; unintegrated/active: retain and report"; else ok "no linked worktree on a merged branch"; fi
 
   # 1b) base checkouts diverged from origin (post-squash shape: local side keeps the
   # pre-squash originals, upstream has the squashed result — ff can never happen again).
