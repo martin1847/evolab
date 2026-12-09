@@ -161,6 +161,7 @@ ADR 类方向文档，brief 里给出其绝对路径，并要求评审者：①�
 | CI / workflow / 门禁配置 | 门禁真咬（"绿因为零覆盖" = blocking）、secret 暴露面 |
 | prompt / LLM 管道文件 | LLM 接缝轴（内容契约 / 溯源 / 恶意样本 fixture） |
 | 前端入口 / E2E | 执行路径分叉枚举 + under-fire |
+| 测试文件变更（`tests/` / `*.test.*` / `*_test.*`） | 测试 ROI 轴：新增测试有 `# damage:` 真实损害锚点（`references/review-brief-preamble.md`）；核有无深度 patch 私有实现或锁非承诺字面文案；多阶段改动是否只测单点而漏跨阶段接缝（kill：连续两期复盘在真实 PR 零命中即删本行） |
 
 **项目自带增量表**：各仓在自己的治理文档（AGENTS.md Review guidelines 节或 docs/orchestration/）
 维护「本仓路径 → 轴」增量行，装配时默认表 ∪ 项目表。每次评审漏轴的 post-mortem 落一行新映射。
