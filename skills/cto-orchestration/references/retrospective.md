@@ -28,7 +28,8 @@
    - **门效果审计（行为门的对偶面）**：本波编排位自造的每个门/上限/仪式写 typed 行 `GATE-AUDIT: <slug> hits=<真缺陷数> false=<误报 BLOCKED 数> action=<kill|keep(<理由>)>`
      ——hits=0 且 false≥2 默认 kill，keep 须写非空理由，否则 retro-check 第 8 检 FAIL；先问「门该不该在」，再谈校准阈值。
    - **淘汰同轮做**：会在动手那一刻 fire 的才留正文；hook 已强制的收成一行指针；从不 fire 的删或降
-     README 背景（不 fire 的散文是净负债）。
+     README 背景（不 fire 的散文是净负债）；主力执行/评审模型大换代后的首次复盘，抽测最重的 1–2 条
+     防呆仪式，强模型已稳定内化者提议下架（仍走主理人裁定，不自动删）。
 4. **上下文治理**：只关本席位 `agentctl start` 派出且已交付完的会话，其他会话一律不动（会话账
    `/tmp/agent-watch-run` 与 tmux server 都是全席位共享，账内 ≠ 你的、不认识的名字一律不动，
    零派工记录 ≠ 全场可清；机器面 retro-check FOREIGN 行只报不杀，但账内他席位会话它不报——散文是

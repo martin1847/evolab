@@ -78,9 +78,9 @@
   （下游席位 n=5 合同期 fail-open 实证）。
 
 ## C15 多 goal 波次 / 父 Goal 接续（本 goal 是某个父 Goal 的一段）
-- [ ] 本 goal 服务于一个父 Goal（总 Goal / 波次）→ 抬头写 `Parent-Goal: <绝对路径>`，Done-when 末条写
-  **交付终点**：本 goal 到哪一步为止（集成 / 本机真路径 / 部署 / 线上验收），后续步骤归父 Goal、
-  由编排位接续——worker DONE 不是波次的停点，父 Goal 状态由编排位回写。
+- [ ] 本 goal 服务于父 Goal（多里程碑/波次）→ 抬头写 `Parent-Goal: <绝对路径>`，Done-when 末条写**交付终点**（止于何步，后续归父 Goal 接续；worker DONE 非波次停点）。
+  里程碑收口须将状态、结论、未决项与产物路径落成结构化进度产物并回写父 Goal；
+  跨里程碑交接前按 retrospective.md「session 切换决策」刷新上下文（`/compact` 优先），以父 Goal 与进度产物作任务事实源，不凭旧对话记忆推进。
 
 ## C16 证伪型 goal（spike / 对照 / 候选比较）的采用与弃用
 - [ ] 本 goal 是证伪型（spike / 对照 / 候选比较）→ **采用 / 弃用条件开工前写死**（阈值与判据进
