@@ -357,9 +357,9 @@ dependency-cruiser）→ 周期 doc-vs-code 漂移审计。门清单归各仓 CI
 # Governance INDEX — 域登记表
 
 > 路由判据（更新契约，不按主题）：会原地演进的现行可执行规则 → GOV；只被 supersede 的
-> 定格裁决与理由 → ADR；冻结证据快照 → audit；在飞协调物 → orchestration。
+> 定格裁决与理由 → ADR；冻结证据快照 → audit；在飞协调物 → orchestration；混合体拆开各归其主、互挂指针。
 > 维护协议：新域先查本表——已有域**增订原篇**（日期戳节），无域才立新号；
-> 根 docs/INDEX.md 只挂一行链接到本文件。
+> 根 docs/INDEX.md 只挂一行链接到本文件；goal/评审 brief 与门禁的 Read 指针在 GOV 持有该现行规则时指 GOV，否则指实际 owner。
 
 | 号 | 域 | 一句话范围 | 文件 |
 |---|---|---|---|

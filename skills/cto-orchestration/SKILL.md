@@ -64,7 +64,7 @@ metadata:
 - **goal 评审：白名单免评，其余必评**——命中免评白名单（唯一清单在 `references/review-dispatch.md` §goal-review，共同硬门=不新增任何决策面）→ 跳过；未命中或拿不准 → 派发前 1 轮冷上下文 goal-review（仪器六问 + 契约三问，同节）。
 - **档位只有两档，按派工前能看见的事实判，不按行数、不按文件类型**：**深档** = goal 新增判断面（判据 / 门 / 状态 / 接口 / 解析面）→ goal-review 1 轮 + 冷评审 blocking 驱动；跨模块 / 新状态机的深档批派工前方案预审给主理人（goal 抬头 `Tier:` 行声明档位，deep 带 `Goal-Review:` 回执，preflight 缺则 WARN）。**轻档** = 其余（纯删、纯搬迁、有参考实现、本地文档）→ 不做 goal-review，1 轮冷评审或编排位抽查闭合；轻改车道（下文）是轻档的子集。**档位同时决定执行席模型**：轻档 = 基础变量、深档 = `_DEEP`（README §start 默认模型），派工不手打 `--model`。规模由评审看真实 diff 事后判；goal 里不写行数预估、上限或比值（写了 = finding）。写深档合同、裁大批阻断 findings 时建议高推理档（`xhigh` 或者 `max`）。
 - **任务信息复用**：轻量直写以已批准请求 + diff 为据，无需独立 GOAL/RESULT，也不把已完成评审复制成完工报告；需要评审时，一份简短 brief 带齐 scope / 验收 / 风险即可。派工仍用自包含 goal + 声明交付物，尽量复用同一任务/评审 note；复杂或新增决策面显式写清 scope 与验收。
-- brief 冷上下文，不喂实现者结论；只审主路径 + 零变异 + 已知阳性（边界口径归 review-brief-preamble，brief 点名边界词 guard ⑬ WARN），出口用 file:line、confidence 与失败探针过滤。
+- brief 冷上下文，不喂实现者结论；只审主路径 + 零变异 + 已知阳性（边界口径归 `references/review-brief-preamble.md`，brief 点名边界词 guard ⑬ WARN），出口用 file:line、confidence 与失败探针过滤。
 - 先枚举执行分叉；轴装配先查 path→轴映射表（表命中必进 brief，判断只增补），再点名 `缺失消费者`、
   under-fire、并发 / 恢复等高风险轴；完整轴表与映射表留在 reference。
 - **非深档默认恒一轮**：findings 回编排位裁 fix / accept-documented，修复轮不自动回评审——编排位

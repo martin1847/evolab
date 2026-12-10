@@ -20,8 +20,7 @@ description: 探索型前端测试——派一个「第一次见这个产品」�
 3. **浏览器驱动 = `playwright-cli`**（`@playwright/cli`，0.x 命令面会漂，项目钉版本）：探索者经 Bash 调它，
    每个 persona 一个命名会话 `-s=<persona.session>`，与项目自己的会话及彼此隔离。**`-s=` 只隔离浏览器，不隔离账号**：
    本版一份 `session_file` = 一个账号 = 两 persona **串行**（第一轮打通的账号第二轮无路可走）；并行不在承诺面。不用 Playwright MCP、
-   不用别的驱动、不调外部 LLM API。工具选型与登录态原则与 cto-orchestration `references/frontend-verify.md`
-   同向（可选阅读，非依赖）。
+   不用别的驱动、不调外部 LLM API。工具选型与登录态原则与可选伴随 skill `cto-orchestration` 的前端验证参考同向（按 skill 名发现，非依赖）。
 
 ## 流程（五步）
 
@@ -46,8 +45,7 @@ localstorage-* / sessionstorage-*`，禁止在 `eval` 正文里碰 cookie / toke
 或 stdout 就进了 transcript——一次性 session token 正是这样泄漏的。`state-save` 只许落
 gitignored 的输出目录。
 
-**3 — 派发探索者。** 配置里每个 persona 派一个独立子代理，brief 按 `references/dispatch.md` 组装，
-**自包含**——子代理看不到本对话。席位形态：宿主的**带 Bash 的子代理**（如 Claude Code 的 Agent 工具，通用类型），
+**3 — 派发探索者。** 配置里每个 persona 派一个独立子代理，brief 按 `references/dispatch.md` 组装，并将 `references/persona.md` 与 `references/output-schema.json` 全文直接内嵌（**自包含**——子代理看不到本对话）。席位形态：宿主的**带 Bash 的子代理**（如 Claude Code 的 Agent 工具，通用类型），
 **显式指定经济型模型**（如 `model: sonnet`——这是耐心观察不是重推理，别让它默认继承你的高级模型）；cwd 设为输出目录、
 或独立 worktree 兜只读。探索者**只读**：驱动浏览器、只往 `output.dir` 写文件；不读不改不跑项目代码，不离开 `allowed_origins`。
 
@@ -79,8 +77,7 @@ gitignored 的输出目录。
 
 ## 产出之后（交接，不是本 skill 的动作）
 
-本 skill 止于观察与筛选。修复归项目、另行授权；稳定可判定的行为并入项目**既有** E2E 的口径归 cto-orchestration
-`references/frontend-verify.md`（可选阅读），不在此复制。探索侧只守三条：下轮 brief 只按改动区域生成；历史 finding /
+本 skill 止于观察与筛选。修复归项目、另行授权；稳定可判定的行为并入项目**既有** E2E 的口径归可选伴随 skill `cto-orchestration` 的前端验证参考，不在此复制。探索侧只守三条：下轮 brief 只按改动区域生成；历史 finding /
 标准答案不喂冷探索者（去重归主位）；已覆盖问题复发必须重开——脚本绿压不掉图证。
 
 ## 护栏
