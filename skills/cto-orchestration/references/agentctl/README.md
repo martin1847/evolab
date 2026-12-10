@@ -7,6 +7,7 @@ codex app-server），能力差异不分叉车道、由接口干净拒绝。tmux
 
 > 本文只写 CLI 讲不了的：语义、失败形态、判断。能从 `agentctl` / `capabilities` / `states` 问出来的
 > 事实以 CLI 为准；本文偶有的复述（exit 码、resume 命令、env 覆盖）漂移时 CLI 赢。
+> 目录：[命令面](#agentctl--当前命令面) · [duplex 车道](#duplex-车道机制归代码与-meta-文protocol-not-screen此处只留编排位要知道的) · [Launch](#launch) · [typed 状态处置](#typed-状态处置词表由-agentctl-states-自述) · [正向证据](#判完成要正向证据不凭-idle--watcher-裁决) · [引擎级注意](#引擎级注意) · [强制层 guard](#强制层单一职责-guard-脚本) · [cwd 锚定](#cwd-锚定多仓工作区)
 
 ## agentctl —— 当前命令面
 

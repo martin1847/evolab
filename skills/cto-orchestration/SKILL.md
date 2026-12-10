@@ -10,11 +10,11 @@ metadata:
 # CTO Orchestration — 多 agent 软件交付
 
 > 主干只留每次派工都要用的判据与路由；命令细节、故障矩阵和模板按需读 `references/`。
-> **能电不文，电后即减**：能下沉 hook / gate 的规则不写散文；电上之后原正文收成一行指针（判据 `references/shock-in-the-loop.md` §1）——约束类散文的价值随门增多而递减，复盘 §3 同轮淘汰。
+> **能电不文，电后即减**：能下沉 hook / gate 的规则不写散文，电上后正文收成一行指针（判据 `references/shock-in-the-loop.md` §1）；不 fire 的约束散文复盘 §3 同轮淘汰。
 
 三条铁律：
 
-1. **编排者不写产品代码**：只产出契约、调度、裁决和状态；实现与长 E2E 交给 worker（guard E1 + bash ⑳ 强制：编排位对源码/测试面的写入 → WARN 留痕，复盘按次数审；通道拼写与未覆盖面见 agentctl README §强制层）。
+1. **编排者不写产品代码**：只产出契约、调度、裁决与状态，实现与长 E2E 交 worker（guard E1 + bash ⑳ 对源码/测试面写入 WARN 留痕、复盘按次数审；通道细节见 `references/agentctl/README.md` §强制层）。
 2. **不可逆先核事实与授权**：push / merge / 部署 / 删除 / 对外消息只认主理人真实新 turn；一次批准不外延。
 3. **主理人持判断，不持状态**：可逆事项自驱，非紧急决策攒批；风险带证据、影响边界和下一步及时冒泡。
 
@@ -22,103 +22,69 @@ metadata:
 
 | 角色 | 责任 | 默认实现（可换） |
 |---|---|---|
-| 编排者 | 写 goal、派工、监控、裁决、落盘；不写产品代码；提示词 / 教义文本自己改（要派出则准最强模型），改完的测试再派 | 任意 shell + 文件 agent |
+| 编排者 | 写 goal、派工、监控、裁决、落盘；提示词 / 教义文本可自改（派出则准最强模型），改完的测试再派 | 任意 shell + 文件 agent |
 | 执行 agent | 按 goal 实现、自测、E2E、交付；不扩 scope；须可观测且可轮间 resume | omp / Claude Code |
 | 评审 agent | 冷上下文只读挑刺，给 evidence + severity + verdict；不改码 | codex / 不同 lineage 模型 |
 | 运维 agent | 对不可达环境只读取证与部署后验证；不顺手修复 | 用户转交只读取证提示词 |
 | watcher | 返回 typed 状态；不把 idle 或沉默解释成完成 | `references/agentctl/` |
 
-默认用 omp 执行、codex 评审，但**工具名不证明异构**；派工前看实际 model/backend，避免执行席与评审席落到同一 lineage 或 quota 池。
+派工前核实际 model/backend（工具名不证明异构），避免执行席与评审席落到同一 lineage 或 quota 池。统一走 `agentctl start|steer|status|watch|stop`（一条 duplex lane、三引擎，能力与状态词表问 `agentctl capabilities` / `agentctl states`，本文不复述）；需要人工现场时 `tmux attach` 旁观，控制始终走协议。
 
-派工统一走 `agentctl start|steer|status|watch|stop`——**一条 lane、三引擎**各跑原生 duplex 协议，
-能力差异不分叉车道（接口 typed 拒绝 + 指正路）。谁支持什么问 runtime（`agentctl capabilities`，状态词表 `agentctl states`），本文不留第二份能力表。
-
-另有 **Agent subagent**（浏览器 / MCP / 隔离主上下文的读密集工作：独立上下文、只回蒸馏结论、显式按任务分档 model）。
-需要人工现场时直接 `tmux attach` 旁观，worker 控制始终走协议。
-
-原生工具与 lane 的边界（选错一次就是一晚，2026-09-02 一席自锁 2h03m）：
+原生工具与 lane 边界：
 
 | 需求 | 用什么 | 不用什么 |
 |---|---|---|
-| worker 会话终态 / 交付物 freshness | `agentctl watch`（typed exit） | Monitor 之类文件/进程观察器——不产 typed 终态 |
+| worker 终态 / 交付物 freshness | `agentctl watch`（typed exit） | Monitor 类文件/进程观察器（无 typed 终态） |
 | 等长外部作业（CI / 部署 / 远端队列） | 宿主长间隔 wakeup（如 ScheduleWakeup / loop） | 反复重挂 watch |
-| 席位间即时提醒（同机在线） | 宿主 SendMessage 类即时通道 | agent-mail（它管跨机 / 跨 harness / 需归档的信） |
-| 读密集、结论小的取证 | Agent subagent（显式 model 档）；多来源 / 多镜头 → 宿主 Workflow 工具扇出 | 主上下文亲读 |
+| 同机在线席位即时提醒 | 宿主 SendMessage 类即时通道 | `agent-mail`（跨机 / 跨 harness / 归档） |
+| 读密集、结论小的取证 / 浏览器 / MCP | Agent subagent（显式按任务分档 model）；多来源/多镜头 → 宿主 Workflow 扇出 | 主上下文亲读 |
 
-文件任务必须声明 `--deliverable <glob>`（相对 glob 按会话 cwd 解析），让 runtime 做 freshness gate；非文件结果不带。lane 的完整限制、状态与命令见 `references/agentctl/README.md`。
+文件任务须声明 `--deliverable <glob>`（相对 glob 按会话 cwd 解析）做 freshness gate；非文件结果不带。完整限制与命令见 `references/agentctl/README.md`。
 
 ## 1. 每次派工闭环
 
-1. **校准基线**：fetch 远端，确认目标 base 与 worktree；base 未动不仪式性 rebase。只读 scout 也显式指定 cwd/base，防静默继承过期 checkout。命令与核证见 `references/dispatch-baseline.md`。
-2. **写自包含 goal**：一个 goal = 一个可独立交付的单元 + 一个清晰交付物；每条 Done-when 绑定证明命令，写清 scope、out-of-scope、stop-and-report。高不确定方向进入昂贵设计/实现前，先跑最便宜证伪；取证 / 机械 / 纯研究类 goal 用 `--no-preflight` 显式豁免，其余 goal 默认过 preflight 门（start 校验 Preflight 声明已解）。单行合同、Premises 与 Value gate 直接用 `references/goal-template.md`；场景条款按需读 `references/goal-clauses.md`。
-3. **派发并挂 watcher**：`agentctl start …`——goal 帧被接受即返回、**不会自动 watch**，紧接着用宿主
-   受控后台跑 `agentctl watch`；先接线 `references/agentctl/guard-hooks.json`（高频机械失误归 guard，
-   主干不复制其规则表）。理解门与 BLOCKED 协议由 runtime footer 固定追加（`agentctl` `append_footer` 为真源，本文不复述）。
-4. **只消费 typed status**：`agentctl status`（一次性）或 `agentctl watch`（阻塞终态）。不直接读私有 rc/events，也不把 watcher/agent 自报当完成。任何沉默、超时、外部停滞或缺交付物都按对应 typed 分支处理；词表跑 `agentctl states`，处置见 agentctl README。
-5. **steering 走 `agentctl steer`**：路由、降级与 `--interrupt` 语义见 `references/agentctl/README.md`「steer 语义」；能力查 `agentctl capabilities`。投递成功 ≠ 模型照做，验收仍看交付物。每个后续 turn 都重挂 `agentctl watch`（stop guard S1）。
-6. **Implemented → Verified**：fresh 正向交付证据 + 独立评审 + 真实用户路径 E2E 三件齐，**深度按 §2 档位**（轻档 = 1 轮冷评审或编排位抽查 + 子集门；部署与部署环境 E2E 仅当交付物真有部署面）。先本机真路径，再部署，最后才关单；git 集成与 push 门禁归 Git workflow 标准。
+1. **校准基线**：fetch 远端，确认目标 base 与 worktree（base 未动不仪式性 rebase）；只读 scout 同须显式指定 cwd/base。核证命令见 `references/dispatch-baseline.md`。
+2. **写自包含 goal**：一 goal 一独立可交付单元；Done-when 逐条绑证明命令，写清 scope、out-of-scope、stop-and-report。高不确定方向先跑最便宜证伪；取证 / 机械 / 纯研究用 `--no-preflight` 豁免，其余过 preflight 门。模板用 `references/goal-template.md`，场景条款按需读 `references/goal-clauses.md`。
+3. **派发并挂 watcher**：先接线 `references/agentctl/guard-hooks.json`；`agentctl start` 不自动 watch，紧接以宿主受控后台跑 `agentctl watch`（理解门与 BLOCKED 协议由 runtime footer 自动追加）。
+4. **只消费 typed status**：用 `agentctl status` / `watch` 判态，不读私有 rc/events、不信自报完成；异常分支按 `agentctl states` 与 `references/agentctl/README.md` 处置。
+5. **steering 走 `agentctl steer`**：路由与 `--interrupt` 见 `agentctl README`「steer 语义」；投递成功 ≠ 模型照做，验收看交付物，每后续 turn 必重挂 `agentctl watch`（stop guard S1）。
+6. **Implemented → Verified**：fresh 正向交付证据 + 独立评审 + 真路径 E2E（深度按 §2 档位；部署验证仅当有部署面）。先本机真路径再部署再关单；git 集成与 push 门禁归 Git workflow 标准。
 
 ## 2. 对抗式评审循环
 
-- 按风险定深度：低风险走轻量 review；鉴权、迁移、基建、大重构走 `references/review-dispatch.md` 的完整循环。
-- **goal 评审：白名单免评，其余必评**——命中免评白名单（唯一清单在 `references/review-dispatch.md` §goal-review，共同硬门=不新增任何决策面）→ 跳过；未命中或拿不准 → 派发前 1 轮冷上下文 goal-review（仪器六问 + 契约三问，同节）。
-- **档位只有两档，按派工前能看见的事实判，不按行数、不按文件类型**：**深档** = goal 新增判断面（判据 / 门 / 状态 / 接口 / 解析面）→ goal-review 1 轮 + 冷评审 blocking 驱动；跨模块 / 新状态机的深档批派工前方案预审给主理人（goal 抬头 `Tier:` 行声明档位，deep 带 `Goal-Review:` 回执，preflight 缺则 WARN）。**轻档** = 其余（纯删、纯搬迁、有参考实现、本地文档）→ 不做 goal-review，1 轮冷评审或编排位抽查闭合；轻改车道（下文）是轻档的子集。**档位同时决定执行席模型**：轻档 = 基础变量、深档 = `_DEEP`（README §start 默认模型），派工不手打 `--model`。规模由评审看真实 diff 事后判；goal 里不写行数预估、上限或比值（写了 = finding）。写深档合同、裁大批阻断 findings 时建议高推理档（`xhigh` 或者 `max`）。
-- **任务信息复用**：轻量直写以已批准请求 + diff 为据，无需独立 GOAL/RESULT，也不把已完成评审复制成完工报告；需要评审时，一份简短 brief 带齐 scope / 验收 / 风险即可。派工仍用自包含 goal + 声明交付物，尽量复用同一任务/评审 note；复杂或新增决策面显式写清 scope 与验收。
-- brief 冷上下文，不喂实现者结论；只审主路径 + 零变异 + 已知阳性（边界口径归 `references/review-brief-preamble.md`，brief 点名边界词 guard ⑬ WARN），出口用 file:line、confidence 与失败探针过滤。
-- 先枚举执行分叉；轴装配先查 path→轴映射表（表命中必进 brief，判断只增补），再点名 `缺失消费者`、
-  under-fire、并发 / 恢复等高风险轴；完整轴表与映射表留在 reference。
-- **非深档默认恒一轮**：findings 回编排位裁 fix / accept-documented，修复轮不自动回评审——编排位
-  复现抽查闭合；任何续派评审须在 brief 写 `SHIP-BLOCKING: <依据>`（runtime 从第 3 次投递起强制：start = 第 1 轮、首次 steer = 第 2 轮）。深档（门禁/
-  量具/状态机/安全面）保留 blocking 驱动续轮；同一 finding 的修复连续 2 轮只新增 finding，则止损走三选项之一：换机制 / accept-documented / **向主理人请示需求降级**——两轮催生的是**更大机制**（本轮 remedy 比上轮新增更多防御面/配置/状态，diff 面数在涨）
-  而非更小需求 ⇒ 强制走第三选项，请示时附上原需求与两轮 remedy 的净增面（止损空间含需求层）。
-- **提效是显式目标**：wall/avoidable 仅在实际延误/返工调查或用户要求的复盘需要时记录，不逐批手工记账。仪器（自证 / 变异 / 矩阵）墙钟超过实现墙钟 = 倒挂，下批该仪器降档（binding → advisory → 删；不降 §3 三态门底线）。**轻改车道**：编排位直改教义/注释/指针，跑子集门 + CI；shipped skill Markdown 与可执行改动仍做聚焦冷评审，不重审未变内容。非深档迭代只跑**改动面子集门**（选择机械推导；
-  同名歧义 / rename / 量具坏一律回退全量），全量留合并前一次 + CI 兜底。**证据到层即停**：
-  拒绝/回退类行为证到**决策行**为止，全量只在运行本身是验收对象时跑——合同写明证到哪层，
-  不写则席位会用最贵的方式证。
-- **杠杆账（简单干脆优先）**：用户可见小病 → 先找交互/配置层一刀关整类的最小解；机制自明（关掉即该类物理不可发生）且可逆 → 直做，机制存疑 → 仍过 §3 先量再改；取证仅在最小解不明时派。修复轮 ≥2 或对外协定往返 ≥2 → 主动算杠杆账（残余 = 概率×血量×复杂度）提降级案，不等主理人纠偏；单 seat 不堆叠多份合同——交付时点会被最慢件绑架。
-- **配比轴（真路径优先）**：开批前判面，**以落地物路径为准**——外部使用者装得到 / 读得到 /
-  跑得到 = 业务面（工具型项目 shipped 工具即产品本体，判「装得到吗」不判「是不是工具」）；
-  测试 / 门 / 自用工具 / 本地台账 = 工程面；覆写留一行理由。**闸咬结果停滞不咬投入计数**：
-  距上次「真实用户路径被走通」超阈值 → STOP-and-report，报告必答「下一条要验的真路径是什么」。
-  三个词各有确定来源，缺一即闸不成立：「被走通」= 存在过本节回执判据的交付回执；
-  **阈值与单位**由项目 AGENTS.md 编排节声明（无声明 = 闸未装）；
-  **尚无合格回执 = 闸已触发**（fail-closed）。权威记录 = 复盘写进台账那一行，故此闸**复盘时判、
-  不连续计时**；比值旋钮（默认 8:2，惯例非发现）只在复盘呈现、归主理人调。
-- 多轮 headless review 显式传 `--workflow review-loop --max-rounds N`（三引擎通用：每次 goal/steer 投递计一轮）；轮数与 stop-loss 只认 runtime meta，主干不复制状态机。
-- 评审期间执行 agent 不写同一 worktree。
+- **goal 评审（白名单免评，其余必评）**：唯一免评白名单在 `references/review-dispatch.md` §goal-review（共同硬门 = 不新增任何决策面）；未命中或拿不准 → 派发前 1 轮冷上下文 goal-review（仪器六问 + 契约三问）。
+- **两档制（按派工前可见事实判，不按行数或文件类型）**：**深档** = goal 新增判断面（判据 / 门 / 状态 / 接口 / 解析面）→ goal-review 1 轮 + 冷评审 blocking 驱动；跨模块/新状态机的深档批派工前先方案预审给主理人（抬头写 `Tier:`，deep 带 `Goal-Review:` 回执，缺则 preflight WARN）。**轻档** = 其余（纯删、搬迁、有参考实现、本地文档）→ 免 goal-review，1 轮冷评审或编排位抽查闭合。**档位同步决定执行席模型**：轻档基础变量、深档 `_DEEP`（派工不手打 `--model`）。规模由评审看真实 diff 事后判，goal 禁写行数预估/上限/比值；写深档合同或裁大批 blocking 时建议切 `xhigh`/`max`。
+- **任务信息复用**：轻量直写以已批准请求 + diff 为据，不写冗余 GOAL/RESULT 或复制完工报告；评审用简短 brief 带齐 scope / 验收 / 风险即可，复杂或新增决策面写清自包含 goal。
+- **冷上下文与轴装配**：brief 不喂实现者结论，只审主路径 + 零变异 + 已知阳性（边界口径归 `references/review-brief-preamble.md`，brief 点名边界词 guard ⑬ WARN），出口用 file:line、confidence 与失败探针过滤。先枚举执行分叉，再查 `references/review-dispatch.md` 轴映射表（表命中必进 brief，判断只增补），点名 `缺失消费者`、under-fire、并发/恢复等高风险轴。
+- **轮次与止损**：非深档默认恒 1 轮，findings 由编排位裁 fix / accept-documented 并复现抽查闭合；任何续派须在 brief 写 `SHIP-BLOCKING: <依据>`（runtime 从第 3 次投递起强制：start = 第 1 轮、首次 steer = 第 2 轮）。深档保留 blocking 驱动续轮；同一 finding 连续 2 轮修复只新增 finding → 止损三选一：换机制 / accept-documented / **向主理人请示需求降级**（若本轮 remedy 比上轮新增更多防御面/配置/状态、diff 面数在涨且需求未缩小 ⇒ 强制走第三选项并附原需求与两轮净增面）。多轮 headless 显式传 `--workflow review-loop --max-rounds N`，轮数与 stop-loss 只认 runtime meta。评审期间执行 agent 不写同一 worktree。
+- **提效与证据到层即停**：wall/avoidable 仅在调查延误/返工或复盘需要时记录；仪器墙钟超实现墙钟 = 倒挂，下批降档（binding → advisory → 删，不降 §3 三态门底线）。**轻改车道**：编排位直改教义/注释/指针，跑子集门 + CI（shipped skill Markdown 与可执行改动仍做聚焦冷评审）。非深档迭代跑机械推导的改动面子集门（同名歧义/rename/量具坏回退全量），全量留合并前与 CI。合同声明证明深度：拒绝/回退类证到决策行为止，全量仅当运行本身是验收对象。
+- **杠杆账（简单干脆优先）**：用户可见小病优先交互/配置层一刀关整类（机制自明且可逆直做，存疑先量再改，不明再派取证）。修复轮 ≥2 或对外协定往返 ≥2 时主动算杠杆账（残余 = 概率×血量×复杂度）提降级案；单 seat 不堆叠多份合同。
+- **配比轴（真路径优先）**：开批前以落地物路径判面——外部使用者装得到/读得到/跑得到 = 业务面（工具型项目 shipped 工具即产品本体），测试/门/自用工具/本地台账 = 工程面，覆写留理由。**闸咬结果停滞不咬投入计数**：距上次真实用户路径「被走通」（存在过本节回执判据的交付回执）超项目 `AGENTS.md` 编排节声明阈值（无声明 = 闸未装；尚无合格回执 = fail-closed 触发）→ 复盘时 STOP-and-report 并答「下一条要验的真路径是什么」；比值旋钮（默认 8:2）仅在复盘由主理人调。
 
 ## 3. 实现与验证判据
 
-- **先量再改**：先证 bug 当前可复现、怀疑机制真是绑定约束、执行真到该路径；未证先补观测，不发投机修复。
-- **病类确认后枚举同模式点**：逐一分类，一轮收敛，别等评审逐个显形。
-- **高风险 checker 先自证判别力（三态门：判不了 ≠ 通过）**：坏样本红、好样本绿、量具坏时报 `ERROR`；缺一不消费 `PASS`。
-  验证深度按**门的严重度**分档（DENY 全套 / WARN 减项），表在 implementation-discipline。
-- **golden 参照物先过已知阳性**：收编好结果 run 里的组件（SQL / 配方 / 模板）前，行级复现它真能产出期望阳性——run 得高分不是证据（功劳可能记错组件），byte-fidelity 只证抄得像。
-- **代验不冒充真验**：不 mock 正在验证的边界；交付明确写已验证什么；未验证项和剩余风险只列会影响读者决定的，每项一句，没有就不写。
-- **回执要答「谁走的」不是「跑了多少」**：必须能答**谁 / 在真实模式下 / 走到第几步 / 看到了什么**；
-  只答得出条数与 exit code = 没人走过，按未完成收。**缺口要与成绩同形态**——「N passed」是数字而
-  「真实依赖未验」是散文时，散文进不了决策：把缺口也变成数字或门（推论见 implementation-discipline）。
-- **绿而路没走时先走那条路，别先加门**：机制测试增长与用户路径覆盖增长互不产生因果。
-- **多主体轴**：可见性/授权/内容随 actor 变化（本人 / 同租户他人 / 跨租户 / 角色）的功能，验收须
-  列 actor 矩阵、至少覆盖 owner + 一个非 owner 视角；单视角验收结论标 `UNKNOWN`——这类盲区
-  当事人提不出问题，只有清单覆盖得住。
+- **先量再改**：先证 bug 可复现、怀疑机制真约束观测值、执行真达该路径；未证先补观测，不发投机修复。
+- **病类确认后枚举同模式点**：逐一分类、一轮收敛。
+- **高风险 checker 先自证判别力（三态门：判不了 ≠ 通过）**：坏样本红、好样本绿、量具坏报 `ERROR`，缺一不消费 `PASS`；验证深度按严重度分档（DENY 全套 / WARN 减项，见 `references/implementation-discipline.md`）。
+- **golden 参照物先过已知阳性**：收编高分 run 组件前须行级复现其能产出期望阳性（高分与 byte-fidelity 均不证归因）。
+- **代验不冒充真验**：不 mock 正在验证的边界；交付明写已验范围，未验证项与剩余风险只列影响读者决策者（每项一句，无则不写）。
+- **回执答「谁走的」而非「跑了多少」**：须答清**谁 / 在真实模式下 / 走到第几步 / 看到什么**，仅报条数与 exit code 按未完成收；**缺口与成绩同形态**（把未验缺口做成数字或红门，不藏在散文里）。
+- **绿而路没走时先走那条路，别先加门**：机制测试与用户路径覆盖互不产生因果。
+- **多主体轴**：可见性/授权/内容随 actor 变化的功能，验收须列 actor 矩阵且至少覆盖 owner + 非 owner 视角，单视角标 `UNKNOWN`。
 
-具体旗标、stale-edit、验证顺序与失败模式按需读 `references/implementation-discipline.md`。
+旗标、stale-edit、验证顺序与失败模式按需读 `references/implementation-discipline.md`。
 
 ## 4. 不可达环境
 
-够不着 prod / 独立 dev DB 时不猜、不直接改：写一份自包含只读取证提示词交用户转交。现场证据优先于 HEAD 推断；矛盾时先核部署 SHA / 构建漂移。
+够不着 prod / 独立 dev DB 时不猜不改，写自包含只读取证提示词交用户转交；现场证据优先于 HEAD 推断，矛盾先核部署 SHA 与构建漂移。
 
 ## 5. 状态、收口与主理人注意力
 
-- `docs/orchestration/` 是共享 SoT：只在事实/下一步变化时更新权威任务入口；完成的改动/测试事实查 Git/CI，不逐次 push 重写多份状态。live 只留在跑/在等事项，完结物归档；memory 只存私有教训和入口。
-- runtime evidence 推翻 audit/scout 时，同轮回写源文档 `REFUTED CLAIMS`（claim / evidence / pointer），不只记在摘要。
-- 外部任务系统存在时，它是状态 SoT；roadmap 只做映射，不养第二套账。
-- **普通收口**：确认实际交付/验证、Git/CI 状态，只清本席位已完成的 agent；压缩只在一个既有入口保留未完状态/决策，不触发全套复盘。压缩提醒 wiring 真源 = `references/retro-hooks.json`（可选接入）。
-- **完整复盘**：显著返工、交付失败或用户明确要求复盘时，按 `references/retrospective.md` 七步 + `references/retro-check.sh` 执行。
-- **盘点仪式**（触发词：盘点 / 接下来做什么 / 规划下一批）：读 `references/stocktake.md`
-  四步逐条勾；选题取舍判据单源在该文件，不即兴。
-- 主理人只决战略、不可逆、钱与价值。决策队列、T0/T1/T2 语义和静默默认见 `references/decision-queue.md`。
+- `docs/orchestration/` 为共享 SoT：仅事实/下一步变化时更新权威入口，完成事实查 Git/CI；live 留活跃项、完结物归档；memory 存私有教训与指针。runtime 推翻 audit/scout 时同轮回写源文档 `REFUTED CLAIMS`。外部任务系统为状态 SoT，roadmap 只映射。
+- **普通收口**：核实际交付/验证与 Git/CI，只清本席位已完成 agent；压缩仅在一个既有入口保未完状态/决策，不触发完整复盘（压缩提醒 wiring 见 `references/retro-hooks.json`）。
+- **完整复盘**：显著返工、交付失败或用户明确要求时，按 `references/retrospective.md` 七步 + `references/retro-check.sh` 执行。
+- **盘点仪式**（盘点 / 接下来做什么 / 规划下一批）：按 `references/stocktake.md` 四步逐条勾，选题取舍判据单源在彼。
+- 主理人只决战略、不可逆、钱与价值；队列与静默默认见 `references/decision-queue.md`。
 
 ## 6. 专项路由（用到才读）
 
