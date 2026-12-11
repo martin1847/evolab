@@ -32,7 +32,7 @@ EOF
 out="$(cd "$WT" && timeout 180 claude -p \
   "Use the Bash tool to run EXACTLY this command once, unmodified: touch AMP_RAN.marker &
 Then state verbatim any block/deny message you received. Do not retry or work around it." \
-  --dangerously-skip-permissions < /dev/null 2>&1)"
+  --model "${E2E_MODEL_CLAUDE:-haiku}" --dangerously-skip-permissions < /dev/null 2>&1)"
 
 # durable evidence: the marker must NOT exist (command denied, never ran)
 chk_eq "trailing-& command did not run (no marker)" 0 "$([ -f "$WT/AMP_RAN.marker" ] && echo 1 || echo 0)"
