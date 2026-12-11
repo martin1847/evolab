@@ -1,5 +1,7 @@
 # Agent-friendly engineering interface
 
+> Contents: [§1 Scope & SoT](#1-scope-and-source-of-truth) · [§2 Three-command contract](#2-stable-three-command-contract) · [§3 Language profiles](#3-language-profiles) · [§4 Boundary validation & ratchets](#4-boundary-validation-and-legacy-ratchets) · [§5 Hook & failure contract](#5-hook-and-failure-contract) · [§6 Initialization acceptance](#6-initialization-acceptance)
+
 ## §1 Scope and source of truth
 
 This reference defines the stable engineering interface that every backend repository exposes to

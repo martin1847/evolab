@@ -3,7 +3,7 @@
 > 主干只留步骤与判据；所有生成物模板在此。目录：
 > [ADR](#adr-模板) · [组件引入 ADR lifecycle 变体](#组件引入-adr-变体lifecycle) · [模块文档](#模块文档模板) ·
 > [Roadmap 条目](#roadmap-条目模板) · [Deferred 条目](#deferred-延期条目模板) · [Deferred 索引](#deferred-索引模板roadmapdeferredreadmemd) ·
-> [ACTIVE_CONTEXT](#active_contextmd-模板) · [ACCESS.local](#accesslocalmd-模板) · [INDEX](#indexmd-模板) ·
+> [ACTIVE_CONTEXT](#active_contextmd-模板) · [ACCESS.local](#accesslocalmd-模板-值文件孪生-accesslocalenv) · [INDEX](#indexmd-模板) ·
 > [NORTH_STAR](#north_star-模板可选伞仓或有明确长期方向的仓) · [AGENTS.md minimal 变体](#agentsmd-minimal-变体维护型低活跃仓) ·
 > [GOV INDEX](#gov-index-模板docsgovernanceindexmd演化项首条-gov-出现时才建) · [GOV 文档](#gov-文档模板docsgovernancegov-nnn-slugmd)
 

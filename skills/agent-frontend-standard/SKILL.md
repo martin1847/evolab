@@ -6,70 +6,38 @@ description: "前端工程规范。适用于编写或评审前端/UI 代码（Re
 
 # Agent Frontend — 前端工程手册
 
-> 姊妹篇：后端归 `agent-backend-standard`(hub)；Git 归 `git-workflow-standard`；护栏供给回路
-> canonical = `cto-orchestration` 的 shock-in-the-loop 篇（电在回路/能电不文）。
+> 姊妹篇：后端归 `agent-backend-standard`（hub）；Git 归 `git-workflow-standard`；护栏供给回路归 `cto-orchestration` 的电在回路机制。
+> 正文保持**框架/语言无关**；React / TypeScript / Tailwind 具体规则、工具与 gotcha 见 `references/react-typescript-stack.md`。
 
 ## 1. 设计系统即 agent 契约
 
-- **受限组件词表**：业务代码只准从少量 vetted DS primitives 组合，禁自由 CSS/裸 HTML 拼装。
-  机制："LLM 不擅长一致发明，擅长查找"。
-- **薄封装收窄 prop 面**：禁 app 直接 import 厂商组件库；wrapper 禁 `{...rest}` 透传——透传=把
-  厂商全部 API 面暴露给 agent 猜。
-- **token 语义标注是性价比最高的一招**：token 定义处写 role + **反用法**（"仅 destructive 操作；
-  禁用于品牌强调"）。50 个设计系统审计只有 1 家写了 do-not-use——写了 agent 就稳定选对。
-- **三条 lint 硬门（=error，warn 等于没有）**：
-  1) tailwind `no-arbitrary-value`——agent 不知道你的 token 就会吐 hex/px，任意值=样式漂移主通道；
-  2) `no-restricted-imports` 禁 legacy/厂商直连路径——agent 分不清 `ui/` 和 `legacy/`；
-  3) 非法 prop 组合用 discriminated union 灭在类型层——"TS 编译器就是设计系统评审员"。
-- **机器可查询 > 散文描述**：组件 API 给结构化形态（manifest/story/类型），使用规则才写 Markdown。
-  格式即成本：JSON 组件元数据比散文省 ~80% token（Indeed 1056-prompt 实测，二手）。
+- **受限组件词表**：业务代码只准从少量 vetted 设计系统 primitives 组合，禁自由样式/裸标签拼装（LLM 擅长查找、不擅长一致发明）。
+- **薄封装收窄接口面**：禁应用层直接依赖底层厂商组件库，薄封装不得无边界透传厂商全部属性面。
+- **token 语义标注**：在 token 定义处写清 role 与**反用法**（如「仅 destructive 操作；禁用于品牌强调」），防止模型滑回默认色板先验。
+- **三类静态硬门（均设 `error`，`warn` 等于没有）**：① 禁任意样式字面量（防 token 漂移）；② 禁直连 legacy 或厂商组件路径；③ 非法属性组合在类型系统层编译拦截。具体栈规则见 `references/react-typescript-stack.md`。
+- **机器可查询 > 散文描述**：组件 API 提供结构化形态（manifest / story / 类型定义，比散文显著省 token），使用约束才写 Markdown。
 
 ## 2. 类型端到端契约
 
-- **契约在 agent 编辑范围之外**：后端契约生成 client，生成物只读——"编不出不存在的 endpoint"。
-  配对律：契约改动必须触发再生成（pairing 门），生成物手改必须被拦（starter hook ①②已落）。
-- **typecheck 是 agent 主反馈环**：`tsc --noEmit` 的 file/line/col 五元组比测试堆栈更适合收敛；
-  每轮都跑（tsgo 已把成本压到可每轮）。
-- **封死逃逸口**：agent 会用 `any`/`as`/`@ts-expect-error` 把红变绿。type-coverage 阈值 +
-  **抑制注释必须人类 override commit 才放行**。
-- **认知边界**：类型错误是 agent 最会修的一类（也正因此 typecheck 绿≠正确）；逻辑错误修复率仅
-  ~45% 且两轮后收益枯竭——正确性预算投给断言强度（mutation/oracle），别再收紧 tsconfig。
+- **契约在 agent 编辑范围之外**：由后端契约生成只读 client，杜绝凭空编造 endpoint；契约改动必须触发再生成（pairing 门），手改生成物必须被拦。
+- **静态类型检查是主反馈环**：每轮运行低延迟静态类型检查，利用精确的 `file/line/col` 诊断收敛。
+- **封死逃逸口**：设置类型覆盖率下限，禁止通过类型逃逸语法或抑制注释把红变绿——抑制注释必须经人类 override 放行。
+- **认知边界**：类型错误最易自修，但 typecheck 绿不等于逻辑正确（逻辑错误多轮修复率约 45% 且两轮后收益枯竭）——正确性预算投给行为断言强度，而非无限收紧编译配置。
 
 ## 3. 视觉验证环
 
-- **a11y 树优先、截图兜底（双轨不二选一）**：snapshot ~200-400 token/确定性/ref 精确；截图
-  ~3000-5000 token/坐标脆——动画/图表/文案才用截图。axe 类 a11y 检查是少数客观可机验门
-  （覆盖 ~57%，是门不是证明）。
-- **迭代必须设预算上限**：视觉环 ≤5 轮、a11y ≤3 轮，超限熔断上报——无退出条件的 agent
-  "要么跑死要么随机停"，迭代精化可能只烧成本零改善。
-- **多轮视觉反馈会引发功能遗忘**（第 N 轮修好、第 N-3 轮坏了）——**视觉环必须配回归重检**：
-  VRT 基线 diff / story interaction test 每轮全量复跑。这是 VRT 在 agent 环里的真正理由。
-- **"没有 check 时 looks-done 是唯一停止条件"**：给 agent 的 UI 任务必须带可跑验证
-  （story test / screenshot diff / typecheck+lint 组合），同北极星 doctrine。
+- **a11y 树优先、截图兜底（双轨并用）**：结构化无障碍树约 200–400 token、确定性高且 ref 精确；截图约 3000–5000 token 且坐标脆弱，仅用于动画、图表或版式文案。自动化 a11y 检查（如 axe，覆盖约 57%）是客观底线门，不是完整证明。
+- **迭代必须设预算上限**：视觉环 **≤5 轮**、a11y **≤3 轮**，超限熔断上报——无退出条件会导致持续烧成本而零改善。
+- **视觉环必须配回归重检**：多轮视觉修复易引发早期功能遗忘，每轮全量复跑 VRT 基线 diff 或组件交互测试。
+- **可运行停止条件**：给 agent 的 UI 任务必须附带可执行验证（交互测试 / 截图 diff / 类型与 lint 组合），避免把「看起来像完了」当停止条件。
 
 ## 4. 测试分时门禁
 
-- PR 环内：typecheck + lint + 组件级测试（秒~分钟）；全量 E2E + VRT 夜间/pre-deploy。
-- flaky："fix or quarantine, do not retry"——重试训练 agent 无视红灯。
-- agent 写的测试 80.2% 无强断言（大样本）——前端同病：断言强度门（interaction test 必须有
-  行为断言，不收快照即过的 change-detector）。
-- 倒金字塔（E2E 优先）论证据链为空，不采。
+- **分层时机**：PR 环内跑类型检查 + lint + 组件级测试（秒至分钟级）；全量 E2E 与 VRT 放夜间或 pre-deploy。
+- **flaky 零重试**：`fix or quarantine, do not retry`——重试会训练 agent 无视红灯。
+- **断言强度门**：组件交互测试必须包含明确行为断言，不接受仅靠快照通过的 change-detector 测试。不采用证据链为空的倒金字塔（E2E 优先）策略。
 
-## 5. Gotcha 库（hook 判不了，散文稍详）
+## 5. 通用评审红旗与建门顺序
 
-- **RSC `use client` 幻觉**：agent 训练分布来自"一切在浏览器"的旧 React，会习惯性加
-  `'use client'`——不报错、静默把子树拉过边界、膨胀 bundle、传染 imported children。
-  review 时专项看新增的 `use client`。
-- **barrel file（index.ts 桶）**：唯一有硬生产数据的架构负资产（Atlassian：去桶 build −75%/
-  触发单测 −88%）；agent 顺手建桶要拦（lint no-barrel 或 review 项）。
-- **agent 默认往训练先验的默认调色板靠**（`sky`/`blue`），对自定义 token 反而不稳——这正是
-  no-arbitrary-value 必须 error 的原因。
-- **凭空出现的循环/未要求的功能/被禁用删除的测试** = agent 作弊三红旗（Kent Beck），review
-  checklist 常备。
-
-## 6. 落地指针
-
-- 全链已在某下游前端 starter 活体落地（生成 client 配对门 / 依赖边界 lint / token 漂移检查 /
-  selfcheck pre-push+CI）——本章条目非纸上清单。
-- 新前端仓建门顺序：typecheck → lint 三硬门 → 配对门（契约↔生成物）→ 组件测试 → VRT。
-  每门带负探针（红一次再恢复），登记进仓 AGENTS.md 验证配方节。
+- **通用作弊三红旗**：凭空出现的循环、未要求的功能、被禁用或删除的测试（评审 checklist 常备）；栈专属 gotcha（如 RSC 边界与桶文件）见 `references/react-typescript-stack.md`。
+- **新前端仓建门顺序**：静态类型检查 → 三类静态硬门 → 契约↔生成物配对门 → 组件行为测试 → VRT。每道门须配负探针（红一次再恢复），登记进项目 `AGENTS.md` 验证配方节。

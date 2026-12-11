@@ -5,6 +5,8 @@
 > **启用条件**：本项目存在 ADR / roadmap / module docs / module evolution 等长期治理脚手架（或正在建立）。一次性脚本、原型、个人小工具不要套这套。
 >
 > **使用方式**：在项目根目录另存为 `AGENTS.md`。按项目实际路径替换 ADR / docs 位置。
+>
+> 目录：[§1 SoT 优先级](#1-source-of-truth-优先级) · [§2 三档模式](#2-三档工作模式) · [§3 模块边界](#3-模块边界for--not-for) · [§4 Capability vs Component](#4-capability-vs-component) · [§5 状态词汇](#5-状态词汇两套独立) · [§6 文档治理](#6-文档治理) · [§7 Code Traceability](#7-code-traceability) · [§8 Engineering Gate](#8-engineering-gate) · [§9 完成标准](#9-完成标准项目级补充)
 
 ---
 

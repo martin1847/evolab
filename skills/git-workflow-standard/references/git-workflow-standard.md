@@ -1,7 +1,8 @@
 # Git Workflow Standard — 完整版
 
-> 本文件是 `git-workflow-standard/SKILL.md` 的全量镜像 + rationale。规则两层同源,改一处同步另一处(AGENTS.md 纪律)。
-> 软/硬双层分工见下 §0;集成策略 per-repo 在各仓 AGENTS.md 声明。
+> 本文件是 Git 协作规范完整细则与 rationale 的唯一正源；`SKILL.md` 只留速查决策判据与路由，不再双写。
+> 软/硬双层分工见下 §0；集成策略 per-repo 在各仓 AGENTS.md 声明。
+> 目录：[§0 双层模型](#0-双层模型) · [§1 硬门禁契约](#1-硬门禁契约服务端已生效对接缝) · [§2 分支模型](#2-分支模型) · [§3 rebase 条件动作](#3-rebase-是条件动作不是仪式) · [§4 集成策略](#4-集成策略默认线性2026-06-25-全-agent-修订) · [§5 PR 流程](#5-pr-流程) · [§6 提交信息](#6-提交信息纪律) · [§7 force push 边界](#7-force-push-边界) · [§8 安全](#8-安全) · [§9 关联 skill](#9-与其他-skill-的关系) · [§10 Docker E2E 与 Release Evidence](#10-local-first-final-image-docker-e2e-与-ci-single-build) · [来源](#来源关键锚点)
 
 ## 0. 双层模型
 

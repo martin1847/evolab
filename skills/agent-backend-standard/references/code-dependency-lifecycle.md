@@ -2,6 +2,7 @@
 
 > hub `agent-backend-standard` 的一章(详版)。SKILL.md ToC 是压缩镜像。落地结构软/硬分工见治理;
 > `EXPIRES`/`REVISIT-WHEN` 标记的 **canonical 定义在本章**;prompt 场景(II-3)引用之。
+> 目录：[§0 诊断](#0-诊断) · [§1 重组件门禁](#1-重组件引入门禁must) · [§2 hardcode/prompt 生命周期](#2-情境绑定-hardcode--prompt-生命周期must) · [§3 功能旗标](#3-功能旗标feature-flag生命周期must) · [§4 检测与盲区](#4-检测工具--盲区表) · [§5 反 bloat](#5-反-bloat-写作must) · [§6 定期清扫](#6-定期清扫should) · [§7 硬层契约](#7-硬层契约归-你的-iac-仓--iac-cto) · [§8 诚实边界](#8-诚实边界) · [来源](#来源)
 
 ## 0. 诊断
 
