@@ -7,7 +7,7 @@ codex app-server），能力差异不分叉车道、由接口干净拒绝。tmux
 
 > 本文只写 CLI 讲不了的：语义、失败形态、判断。能从 `agentctl` / `capabilities` / `states` 问出来的
 > 事实以 CLI 为准；本文偶有的复述（exit 码、resume 命令、env 覆盖）漂移时 CLI 赢。
-> 目录：[命令面](#agentctl--当前命令面) · [duplex 车道](#duplex-车道机制归代码与-meta-文protocol-not-screen此处只留编排位要知道的) · [Launch](#launch) · [typed 状态处置](#typed-状态处置词表由-agentctl-states-自述) · [正向证据](#判完成要正向证据不凭-idle--watcher-裁决) · [引擎级注意](#引擎级注意) · [强制层 guard](#强制层单一职责-guard-脚本) · [cwd 锚定](#cwd-锚定多仓工作区)
+> 目录：[命令面](#agentctl--当前命令面) · [duplex 车道](#duplex-车道机制归代码实现此处只留编排位要知道的) · [Launch](#launch) · [typed 状态处置](#typed-状态处置词表由-agentctl-states-自述) · [正向证据](#判完成要正向证据不凭-idle--watcher-裁决) · [引擎级注意](#引擎级注意) · [强制层 guard](#强制层单一职责-guard-脚本) · [cwd 锚定](#cwd-锚定多仓工作区)
 
 ## agentctl —— 当前命令面
 
@@ -66,7 +66,7 @@ codex app-server），能力差异不分叉车道、由接口干净拒绝。tmux
 - 需要人工现场 = `tmux attach -t <session>` 旁观 / `tmux capture-pane -p`
   手动尸检；worker 控制始终走协议。
 
-## duplex 车道（机制归代码与 meta 文《protocol-not-screen》，此处只留编排位要知道的）
+## duplex 车道（机制归代码实现，此处只留编排位要知道的）
 
 - goal 投递 = `prompt` 帧（正文 = goal 文件 + HEADLESS 协议 footer：合同承诺了开工前核对、阻塞、
   或合同门要求停下等裁决时 → 写 `<cwd>/BLOCKED.md` 停下（fresh BLOCKED.md 映射 exit 4，三引擎同协议）；
