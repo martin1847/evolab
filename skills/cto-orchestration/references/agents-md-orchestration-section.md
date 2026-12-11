@@ -9,10 +9,10 @@
 >   全局配置已并入同款的：②只并入「角色绑定」段、删纪律 bullets**；
 >   只有编排者无全局配置层、或换异构编排者坐编排位时才用②全文。
 > - **编排判据 digest**（派否/读写分离/契约/回收/递归 6 行）同规则：canonical =
->   `orchestrator-core/references/resident-digest.md`，全局没并入才增补到此层。
+>   evolab 仓 `templates/AGENTS.md.example`「编排与委派」节，全局没并入才增补到此层。
 > - **①委派边界 vs goal 合同 Guardrails**：有意重叠的纵深防御——goal = 每任务具体合同（精确
 >   scope / flag 名 / 存疑协议），①= 无合同或合同漏写时的**常驻一句话级兜底**，具体化留给 goal。
-> <!-- canonical: templates/AGENTS.md.example @sha256:52f259d84511 -->
+> <!-- canonical: templates/AGENTS.md.example @sha256:447bc0cbeb41 -->
 
 ```markdown
 ## 委派 Agent 边界（防漂移 anti-drift，常驻兜底；每任务的具体化见 goal 合同）

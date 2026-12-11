@@ -4,7 +4,7 @@
 > 评审与门 → 复盘与规则回写，一圈闭合才算一次交付。本篇 = 骨架索引 + **两条诊断层判据**
 > （环的强弱怎么判、诊断取证要双源）；**不新增任何环内规则、不新增门**——各环规则仍住
 > 各正源里，这里只管「病归哪环、哪环该先治」。
-> NS-1 四短语（`orchestrator-core` §0）是本回路的系统级压缩；本篇把粒度铺开，不替代它。
+> NS-1 四短语（`meta/orchestrator-core.md` §0）是本回路的系统级压缩；本篇把粒度铺开，不替代它。
 
 ## 五环定义（病往环上归，处方跟环走）
 
@@ -23,7 +23,7 @@
 
 | 粒度 | 实例（正源） | 覆盖段 |
 |---|---|---|
-| 系统级 | NS-1 四短语（`orchestrator-core` §0） | 全环压缩 + Eval 定期攻击 workflow |
+| 系统级 | NS-1 四短语（`meta/orchestrator-core.md` §0） | 全环压缩 + Eval 定期攻击 workflow |
 | 单次派工 | `cto-orchestration` §1 派工闭环 | Goal→Action→Evidence→Eval |
 | 单面投入 | `leverage-line` 信号→分诊→裁决 | Eval→Feedback |
 | 批次收口 | `cto-orchestration` retrospective 七步 + 晋升三门 | Feedback→Goal |

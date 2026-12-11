@@ -23,9 +23,7 @@ mkdir -p "$T/src" "$T/install" "$T/home"
 
 echo "== cold install from $REF (archive, not worktree) =="
 git -C "$REPO" archive "$REF" | tar -x -C "$T/src"
-for s in cto-orchestration orchestrator-core; do
-  cp -R "$T/src/skills/$s" "$T/install/" 2>/dev/null || no "copy $s"
-done
+cp -R "$T/src/skills/cto-orchestration" "$T/install/" 2>/dev/null || no "copy cto-orchestration"
 AC="$T/install/cto-orchestration/references/agentctl/agentctl"
 chk "the lane entry survives the copy and is executable" \
   "$([ -x "$AC" ] && echo yes || echo no)" "yes"

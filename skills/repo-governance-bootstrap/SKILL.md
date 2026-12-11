@@ -35,7 +35,7 @@ ACCESS.local.md / ACCESS.local.env    # gitignored — 元数据+名字+gotcha /
 
 ## 治理系统观（结构层与写入纪律）
 
-- **分工**：本 skill 管**结构层**（一次性建骨架、写入纪律与机检门）；**循环层**防腐（收口三同步、复盘、教训沉淀）归编排 skill（`cto-orchestration` §5 + `orchestrator-core`），项目宪法拷贝落于 `AGENTS.md` §6。
+- **分工**：本 skill 管**结构层**（一次性建骨架、写入纪律与机检门）；**循环层**防腐（收口三同步、复盘、教训沉淀）归编排 skill（`cto-orchestration` §5），项目宪法拷贝落于 `AGENTS.md` §6。
 - **三种写入纪律不互串**：快照类（`ACTIVE_CONTEXT.md`）收口**整篇重写**（~60 行）；知识/边界类（`modules/`、`AGENTS.md`）逐条增改；决策类（ADR）只增不删，翻案标 `superseded by`。
 - **关键边界与演化判据**（模板全文与细则见 `references/templates.md`、`references/PROJECT_AGENT.md`）：
   - `AGENTS.md` 守尺寸门（`docs-check.sh` 实判：单文件 >200 行 WARN、AGENTS/CLAUDE 两文件合计 >32 KiB FAIL）；代码能推出的不写。

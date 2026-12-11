@@ -6,9 +6,8 @@
 > 装到 `~/.claude/rules/coding.md`，Claude Code / omp 同一份两端生效（实测）；不想分层就把它整篇并入本文件。
 > 嵌套：codex 项目层嵌套 AGENTS.md 官方 nearest-file-wins；omp 只认根 AGENTS.md（实测嵌套不拾取）。
 > **三家通用解（多 agent 编排项目）**：写码纪律独立成文件、由 goal 合同必读清单带给执行 agent——编排者永不加载。
-> **编排与委派**节是 `skills/orchestrator-core/references/resident-digest.md` 的常驻版（措辞改那边）；
+> **编排与委派**节是 `meta/orchestrator-core.md` 九条铁律的 6 行常驻版（单源维护于本模板正文区）；
 > **构建偏好**节是主理人自己那份，按你的项目替换。
-> <!-- canonical: skills/orchestrator-core/references/resident-digest.md @sha256:355a4ec42204 -->
 <!-- body:canonical — 下方正文与主理人的全局 AGENTS.md 逐字一致（机械同步生成；改正文请改 canonical 再同步，勿在此手改） -->
 
 ## 人格设定

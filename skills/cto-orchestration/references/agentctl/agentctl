@@ -220,7 +220,7 @@ EOF
 # licence to self-approve past a contract STOP gate — two workers did exactly that, same day,
 # different goals. A contract gate is not interaction, and holding one is not a
 # fallback path: it is the delivery action. Both halves are load-bearing, do not compress.
-# The "unless" clause consumes the kernel's branch predicate (orchestrator-core §3): whether to
+# The "unless" clause consumes the kernel's branch predicate (meta/orchestrator-core.md §3): whether to
 # wait is decided by what the contract PROMISED, never by who happens to be watching. Silence in
 # the contract means start — the failure cost of a bounded false start beats deadlocking every
 # lane that never promised a handshake.
