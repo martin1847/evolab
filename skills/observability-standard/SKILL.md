@@ -30,8 +30,8 @@ description: "适用于编写或评审任何后端服务（含普通服务与 ag
 
 ## Span 拓扑与边界类型
 
-- **核心基线**：入站 server span + 出站 client span + DB/缓存/外部 API 子 span 优先 auto-instrumentation；Resource 必带 `service.name` + `service.version`（后者非空且匹配部署 tag），严格区分逻辑分组、部署环境与运行时位置，`tenant.id` 仅在已验证真实业务租户时写且不进 metric label（完整 ownership 与字段见 `references/standard.md` §5.0）。
-- **Agent / RAG 增量**：workflow/agent/tool/LLM inference（用真实 API operation 而非 `inference`）按 OTel GenAI 约定以 pinned oracle 校验，不把 custom 字段冒充 OTel 标准；**工具调用 envelope** 用显式稳定 `tool_call_id`（不复用框架 run_id）并成对落 start + finalize；代理/回调/streaming 单路径产 span、异步脱离点捕获并重 attach context；RAG 额外开 embedding + retrieval span 且答案可溯源到 chunk id（完整属性与 LiteLLM V2 细则见 `references/standard.md` §5.1–§5.2）。
+- **核心基线**：入站 server span + 出站 client span + DB/缓存/外部 API 子 span 优先 auto-instrumentation；Resource 必带 `service.name` + `service.version`（后者非空且匹配部署 tag），严格区分逻辑分组（`service.namespace`）、部署环境与运行时位置，`tenant.id` 仅在已验证真实业务租户时写且不进 metric label（完整 ownership 与字段见 `references/standard.md` §5.0）。
+- **Agent / RAG 增量**：workflow/agent/tool/LLM inference（用真实 API operation 而非 `inference`）按 OTel GenAI 约定（含 `gen_ai.prompt.name` 等）以 pinned oracle 校验，不把 custom 字段冒充 OTel 标准；**工具调用 envelope** 用显式稳定 `tool_call_id`（`gen_ai.tool.call.id`，不复用框架 run_id）并成对落 start + finalize；代理/回调/streaming 单路径产 span、异步脱离点捕获并重 attach context；RAG 额外开 embedding + retrieval span 且答案可溯源到 chunk id（完整属性与 LiteLLM V2 细则见 `references/standard.md` §5.1–§5.2）。
 - **类型纪律**：边界锁结构运行期校验、专名 ID、状态枚举、跨进程失败建模为结果类型、边界模型尽量不可变（各语言写法见 `references/standard.md` §2 附录 A）。
 
 ## 强制生效与当天接入
@@ -43,4 +43,4 @@ description: "适用于编写或评审任何后端服务（含普通服务与 ag
 
 ## 按需阅读 `references/standard.md`
 
-需要以下内容时直接读 `references/standard.md`（唯一完整正源）：具体语言的类型/日志/门禁工具链（§2 附录 A、§6 附录 B、附录 C）、完整 Agent/RAG span 属性表与 LiteLLM/streaming 细则（§5）、v3 明文披露闸 snapshot 契约（§3 铁律 7）、落地检查清单与当天接入起手式（§8、§10）。
+需要以下内容时直接读 `references/standard.md`（唯一完整正源）：具体语言的类型/日志/门禁工具链（§2 附录 A、§6 附录 B、附录 C）、完整 Agent/RAG span 属性表与 LiteLLM/streaming 细则（§5）、v3 明文披露闸 snapshot 契约（`references/conformance-profile-v3.json`，§3 铁律 7）、落地检查清单与当天接入起手式（§8、§10）。
