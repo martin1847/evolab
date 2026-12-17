@@ -66,7 +66,6 @@
 - Python 用 uv,ruff,ty/写码全程类型完备；TS/JS 用 pnpm。
 - 语言：沟通全用中文；代码注释/文档、及所开发产品里给最终用户看的文案（澄清提示 / 输入请求 / 字段标签）默认英文——项目有自己的偏好则从项目。
 - Git 平台一切产物（提交/PR body/issue…）不加任何 Claude/AI 签名行或会话链接; git/gh 一律自锚定：`git -C <绝对路径>` / `gh -R <owner>/<repo>`（或同一命令内 `cd /abs && …`）。Claude Code 的 cwd 不漂：项目树内持久、离开项目根即被拉回项目根、子 agent 不继承 cd；真坑是被拒命令里的 `cd` 从未执行过——别拿"上一条 cd 过了"当前提。
-- 仓库根有 `.codegraph/` 时，理解/定位代码先 `codegraph explore "<符号或问题>"`（一条命令拿源码+调用路径+blast radius，索引=工作树现状）再考虑 rg/grep/通读；worktree 各自 `codegraph init`,仓库根没有就别用。
 - 命令统一按 bash 写；复杂命令用 `bash -lc '...'`，通配符要加引号；**rg/grep 一律带显式路径参数**——非 tty 下无路径的 rg 会等 stdin 静默挂死。
 - 长输出命令用`rtk` 降噪；关键调试保留原始输出。
 - 终端框线图：`mermaid-ascii -f - -x 3 -y 1`（stdin 进、文本出，中文标签对齐；没装就手画）。

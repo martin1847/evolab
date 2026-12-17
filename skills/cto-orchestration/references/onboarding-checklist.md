@@ -20,10 +20,6 @@
    再用**非编排仓** cwd 喂 edit / stop 载荷**应零输出**；bash / agent 只验别的仓 settings 里没有它，别只信"配了"。
    （多编排者场景装了 `agent-mail` 的，其席位注册 + 收信 hook 由该 skill 自己的「接入」节自包含，不在本清单。）
 4. 建 `docs/orchestration/` + `docs/orchestration/archive/` 目录（生命周期见 SKILL §5）。
-   装了 codegraph 的仓可选：`for h in post-checkout post-commit post-merge; do ln -s
-   <安装根>/references/agentctl/codegraph-hooks.sh <repo>/.git/hooks/$h; done`（派工 worktree 初始化和已有索引刷新均为后台尝试，不保证完成、新鲜或完整）。
-   `.codegraph/` 须进 .gitignore；接线与日志见脚本头，索引使用/降级见 `goal-template.md` 的 codegraph 段。
-   索引范围归 codegraph 自身 ignore 配置；这里是 CLI hook，不等同于 MCP 服务的监听/同步能力。
 5. 接入完成后、首个真实任务到来时 → 走一遍 SKILL §1 全流程，校准该项目的忙碌标记/工具链差异。
 6. 在项目 memory 里建 working-style 条目（含本 skill 引用 + 项目特有的差异）。
 7. 建主理人的 `docs/DECISION_QUEUE.md`（架构+模板见同目录 `decision-queue.md`）——第一个 T2 决定就进
