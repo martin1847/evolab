@@ -451,6 +451,28 @@ cmd_start() {
      --workflow "$WORKFLOW" --expect "$EXPECT" || exit 1
   mkdir -p "$DIR"
 
+  # Per-branch review-loop cap: --max-rounds lives in per-session meta, so renaming the session
+  # after BUDGET-EXHAUSTED used to reset the counter. Track prior review-loop starts per
+  # (git-common-dir, branch) under $DIR; the 2nd+ session on the same branch requires the same
+  # independent 'SHIP-BLOCKING: <non-empty rationale>' lease in --goal.
+  BR_CAP_FILE=""
+  if [ "$WORKFLOW" = "review-loop" ]; then
+    _gcd="$(git -C "$CWD" rev-parse --git-common-dir 2>/dev/null || true)"
+    _br="$(git -C "$CWD" symbolic-ref --short HEAD 2>/dev/null || git -C "$CWD" rev-parse --short HEAD 2>/dev/null || true)"
+    if [ -n "$_gcd" ] && [ -n "$_br" ]; then
+      _gcd_abs="$(cd "$CWD" && cd "$_gcd" 2>/dev/null && pwd -P || printf '%s' "$_gcd")"
+      _bkey="$(printf '%s|%s' "$_gcd_abs" "$_br" | "$PY" -c 'import hashlib,sys; print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest()[:16])')"
+      BR_CAP_FILE="$DIR/.review-branch-${_bkey}.count"
+      _bcnt=0
+      [ -f "$BR_CAP_FILE" ] && _bcnt="$(cat "$BR_CAP_FILE" 2>/dev/null || echo 0)"
+      case "$_bcnt" in ''|*[!0-9]*) _bcnt=0;; esac
+      if [ "$_bcnt" -ge 1 ] && ! grep -Eq '^SHIP-BLOCKING:[[:space:]]*[^[:space:]]' "$GOAL"; then
+        echo "ERR: branch-review-cap — branch '$_br' already ran $_bcnt review-loop session(s) in this repo; starting another review session (even under a new session name) requires an independent 'SHIP-BLOCKING: <non-empty rationale>' line in --goal" >&2
+        exit 1
+      fi
+    fi
+  fi
+
   # collisions: refuse ANY prior lane state or live tmux session BEFORE branching to an engine
   [ "$(lane_of "$S")" = none ] || { echo "ERR: session '$S' already exists ($(lane_of "$S") lane) — agentctl stop $S or pick a new name" >&2; exit 1; }
   tmux has-session -t "=$S" 2>/dev/null && { echo "ERR: tmux session '$S' already exists" >&2; exit 1; }
@@ -549,6 +571,11 @@ cmd_start() {
   cat "$GOAL" > "$PROMPT"; append_footer "$PROMPT" "$CWD" "$DIR/$S.identity.d/blocked-stamp.txt" "$DELIV"
   ctl send "$S" --verb prompt --file "$PROMPT" || {
     echo "ERR: goal delivery failed — engine up but prompt not accepted; inspect then agentctl stop $S" >&2; exit 2; }
+  if [ -n "$BR_CAP_FILE" ]; then
+    _bcnt=0; [ -f "$BR_CAP_FILE" ] && _bcnt="$(cat "$BR_CAP_FILE" 2>/dev/null || echo 0)"
+    case "$_bcnt" in ''|*[!0-9]*) _bcnt=0;; esac
+    printf '%s\n' "$((_bcnt + 1))" > "$BR_CAP_FILE.tmp.$$" && mv "$BR_CAP_FILE.tmp.$$" "$BR_CAP_FILE"
+  fi
   echo "started $ENG → duplex session '$S' (cwd $CWD; tmux supervises, protocol steers)"
   echo "events : $EV (raw stays on disk; status/watch print bounded summaries only)"
   # What was REQUESTED, and by which route — never what took effect. The request reaches the

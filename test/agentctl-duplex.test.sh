@@ -788,6 +788,40 @@ chk_contains "lease error names SHIP-BLOCKING" "SHIP-BLOCKING" "$out"
 out="$(bash "$AGENTCTL" steer cxL -m "SHIP-BLOCKING: verified regression" 2>&1)"; rc=$?
 chk_eq "round 3 with lease rc0" 0 "$rc"
 bash "$AGENTCTL" stop cxL >/dev/null 2>&1
+
+# damage: renaming the codex session after BUDGET-EXHAUSTED used to reset the review-loop counter
+# on the same branch and let a review ratchet run unbounded R3/R4 sessions without SHIP-BLOCKING.
+BR_REPO="$SANDBOX/br-cap-repo"
+mkdir -p "$BR_REPO"
+git -C "$BR_REPO" init -q -b feat/cap-one
+git -C "$BR_REPO" config user.email "t@example.invalid"
+git -C "$BR_REPO" config user.name "t"
+echo "hi" > "$BR_REPO/f.txt"
+git -C "$BR_REPO" add f.txt && git -C "$BR_REPO" commit -q -m "init"
+cat > "$SANDBOX/br-goal-plain.md" <<'EOF'
+# Review brief without lease
+Review this branch.
+EOF
+cat > "$SANDBOX/br-goal-lease.md" <<'EOF'
+# Review brief with lease
+SHIP-BLOCKING: verified regression on main path
+EOF
+out="$(bash "$AGENTCTL" start codex brR1 "$BR_REPO" --goal "$SANDBOX/br-goal-plain.md" --no-preflight --workflow review-loop --max-rounds 2 2>&1)"; rc=$?
+chk_eq "branch-cap: 1st review-loop session on branch rc0" 0 "$rc"
+bash "$AGENTCTL" stop brR1 >/dev/null 2>&1
+out="$(bash "$AGENTCTL" start codex brR2 "$BR_REPO" --goal "$SANDBOX/br-goal-plain.md" --no-preflight --workflow review-loop --max-rounds 2 2>&1)"; rc=$?
+chk_eq "branch-cap: 2nd session under new name on same branch without lease refused rc1" 1 "$rc"
+chk_contains "branch-cap: refusal names branch-review-cap" "branch-review-cap" "$out"
+chk_contains "branch-cap: refusal names SHIP-BLOCKING" "SHIP-BLOCKING" "$out"
+chk_eq "branch-cap: refused start leaves no meta residue" 0 "$([ -e "$WATCH_RUN_DIR/brR2.duplex.meta" ] && echo 1 || echo 0)"
+out="$(bash "$AGENTCTL" start codex brR2 "$BR_REPO" --goal "$SANDBOX/br-goal-lease.md" --no-preflight --workflow review-loop --max-rounds 2 2>&1)"; rc=$?
+chk_eq "branch-cap: 2nd session on same branch WITH SHIP-BLOCKING lease rc0" 0 "$rc"
+bash "$AGENTCTL" stop brR2 >/dev/null 2>&1
+git -C "$BR_REPO" checkout -q -b feat/cap-two
+out="$(bash "$AGENTCTL" start codex brR3 "$BR_REPO" --goal "$SANDBOX/br-goal-plain.md" --no-preflight --workflow review-loop --max-rounds 2 2>&1)"; rc=$?
+chk_eq "branch-cap: fresh branch resets cap (rc0 without lease)" 0 "$rc"
+bash "$AGENTCTL" stop brR3 >/dev/null 2>&1
+
 unset FAKE_PROVIDER_LOG
 sweep_fakes; sandbox_clean
 

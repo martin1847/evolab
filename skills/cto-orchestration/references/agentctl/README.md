@@ -82,7 +82,7 @@ codex app-server），能力差异不分叉车道、由接口干净拒绝。tmux
 - 并发 steer 串行（lane 单写者锁）。
 
 `--workflow review-loop --max-rounds N` 预算与 SHIP-BLOCKING 续轮租约在 duplex meta，三引擎通用
-（每次 goal/steer 投递计一轮，超限 `BUDGET-EXHAUSTED` exit 9）。
+（每次 goal/steer 投递计一轮，超限 `BUDGET-EXHAUSTED` exit 9；同分支新开第 2 次起 `review-loop` 会话同样在 `--goal` 强制 `SHIP-BLOCKING:`，防换 session 名绕过）。
 
 ## Launch
 
